@@ -7,14 +7,20 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
-from word_to_pdf import ConversionError, convert_one, ensure_soffice, normalize_inputs
+from word_to_pdf import (
+    ConversionError,
+    close_converter,
+    convert_one,
+    ensure_converter,
+    normalize_inputs,
+)
 
 
 class WordToPdfApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title("Word 批量转 PDF")
-        self.root.geometry("760x480")
+        self.root.geometry("760x520")
 
         self.files: list[str] = []
         self.output_dir = tk.StringVar(value=str((Path.cwd() / "converted_pdf").resolve()))
@@ -93,7 +99,7 @@ class WordToPdfApp:
             return
 
         try:
-            soffice = ensure_soffice()
+            engine_name, engine_obj = ensure_converter()
             sources = normalize_inputs(self.files)
             output_dir = Path(self.output_dir.get()).expanduser().resolve()
             output_dir.mkdir(parents=True, exist_ok=True)
@@ -101,14 +107,19 @@ class WordToPdfApp:
             messagebox.showerror("错误", str(err))
             return
 
+        self.log(f"使用转换引擎：{'Microsoft Word' if engine_name == 'msword' else 'LibreOffice'}")
+
         success = 0
-        for src in sources:
-            try:
-                output_pdf = convert_one(soffice, src, output_dir, self.overwrite.get())
-                success += 1
-                self.log(f"✅ {src.name} -> {output_pdf}")
-            except ConversionError as err:
-                self.log(f"❌ {err}")
+        try:
+            for src in sources:
+                try:
+                    output_pdf = convert_one(engine_name, engine_obj, src, output_dir, self.overwrite.get())
+                    success += 1
+                    self.log(f"✅ {src.name} -> {output_pdf}")
+                except ConversionError as err:
+                    self.log(f"❌ {err}")
+        finally:
+            close_converter(engine_name, engine_obj)
 
         total = len(sources)
         self.log(f"完成：成功 {success}/{total} 个文件")

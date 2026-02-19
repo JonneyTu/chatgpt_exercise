@@ -4,7 +4,7 @@
 
 ## Word 批量转 PDF 小工具（Python）
 
-新增脚本：`word_to_pdf.py`，支持把 `.doc` / `.docx` 批量转换为 `.pdf`。
+脚本：`word_to_pdf.py`，支持把 `.doc` / `.docx` 批量转换为 `.pdf`。
 
 ### 功能
 
@@ -13,12 +13,26 @@
 - 输出统一为 PDF
 - 可指定输出目录
 - 已有同名 PDF 时可选择是否覆盖
+- 转换引擎优先级：**Microsoft Word > LibreOffice**
 
 ### 依赖
 
-该工具调用 LibreOffice 的 `soffice` 命令完成转换，请先安装 LibreOffice，并确保 `soffice` 在系统 `PATH` 中可用。
+支持两种转换方式，满足其一即可：
 
-### 使用示例
+1. **Microsoft Office Word（推荐）**
+   - 适用系统：Windows
+   - 需要安装 Microsoft Office Word
+   - 需要安装 Python 包：
+
+   ```bash
+   pip install pywin32
+   ```
+
+2. **LibreOffice（备用）**
+   - 安装 LibreOffice
+   - 确保 `soffice` 在系统 `PATH` 中可用
+
+### 使用示例（命令行）
 
 ```bash
 python3 word_to_pdf.py a.doc b.docx c.docx
@@ -44,7 +58,7 @@ python3 word_to_pdf.py a.doc --overwrite
 
 ### 图形界面版本（不用命令行）
 
-新增脚本：`word_to_pdf_gui.py`。
+脚本：`word_to_pdf_gui.py`
 
 启动方式：
 
@@ -57,3 +71,4 @@ python3 word_to_pdf_gui.py
 - 选择输出目录
 - 可勾选是否覆盖同名 PDF
 - 点击“开始转换”后在窗口中查看日志
+- 会显示当前使用的转换引擎（Microsoft Word 或 LibreOffice）
